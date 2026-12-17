@@ -108,3 +108,49 @@ export function normalizedColumns(category: CategorySlug | null, specs: SpecItem
   }
   return { capacity: null, unit: null, productType: null, phase: null as 1 | 3 | null };
 }
+
+/** Đoán công suất (W) ghi trong tên/model, ví dụ "580W" hoặc "HMX-72HD-580", để chọn đúng cột trong datasheet. */
+export function powerHint(...texts: (string | null | undefined)[]): number | null {
+  const t = texts.filter(Boolean).join(" ");
+  const m = t.match(/(\d{3,4})\s*(?:wp?)\b/i) ?? t.match(/-(\d{3})(?:[-\s]|$)/);
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * Tách văn bản datasheet PDF (mỗi dòng một thông số) thành cặp (nhãn, giá trị).
+ * Dòng nhiều cột số (nhiều mức công suất): chọn cột khớp công suất trong tên, nếu không thì cột cuối.
+ */
+export function rowsFromText(text: string, hint: number | null): { rows: RawRow[]; multiColumn: boolean; column: number | null } {
+  const lines = text.split(/\n+/).map((l) => l.replace(/\s+/g, " ").trim()).filter((l) => l.length > 3 && l.length < 240);
+  const rows: RawRow[] = [];
+  let col: number | null = null;
+  let multiColumn = false;
+  for (const line of lines) {
+    const multi = line.match(/^(.*?[A-Za-zÀ-ỹ%)\]])\s*[:：]?\s+((?:-?\d[\d.,]*\s+){1,}-?\d[\d.,]*)\s*([A-Za-z%]{0,4})$/);
+    if (multi) {
+      const nums = multi[2].trim().split(/\s+/);
+      multiColumn = true;
+      if (col === null && hint && /(power|pmax|công suất)/i.test(multi[1])) {
+        const i = nums.findIndex((n) => parseNumber(n) === hint);
+        if (i >= 0) col = i;
+      }
+      const idx = col !== null && col < nums.length ? col : nums.length - 1;
+      rows.push({ label: multi[1], value: `${nums[idx]}${multi[3] ? ` ${multi[3]}` : ""}` });
+      continue;
+    }
+    const kv = line.match(/^([^:：]{2,60})[:：]\s*(.+)$/);
+    if (kv) { rows.push({ label: kv[1].trim(), value: kv[2].trim() }); continue; }
+    for (const r of RULES) {
+      const m = line.match(r.re);
+      if (!m || (m.index ?? 0) > 3) continue;
+      let end = (m.index ?? 0) + m[0].length;
+      end += line.slice(end).match(/^[\p{L}\d]*/u)?.[0].length ?? 0;
+      const paren = line.slice(end).match(/^\s*\([^)]{0,30}\)/);
+      if (paren) end += paren[0].length;
+      const value = line.slice(end).trim();
+      if (value) rows.push({ label: line.slice(0, end).trim(), value });
+      break;
+    }
+  }
+  return { rows, multiColumn, column: col };
+}
