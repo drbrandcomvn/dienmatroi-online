@@ -19,7 +19,7 @@ async function getRedirects() {
   if (redirectCache && Date.now() - redirectCache.at < REDIRECT_TTL) return redirectCache.map;
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/redirects?select=from_path,to_path,status_code&is_active=eq.true`, {
-      headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` },
+      headers: { apikey: ANON_KEY },
       signal: AbortSignal.timeout(1500),
     });
     if (!res.ok) return redirectCache?.map ?? null;
