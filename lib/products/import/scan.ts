@@ -1,8 +1,9 @@
 import "server-only";
 import { aiExtract, isAiConfigured } from "./ai-extract";
-import { extractFromHtml } from "./html-extract";
+import { extractFromHtml, modelFromName } from "./html-extract";
 import { SafeFetchError, safeFetch } from "./safe-fetch";
-import { guessCategory, mapRows, normalizedColumns } from "./spec-map";
+import { pdfText } from "./pdf-text";
+import { guessCategory, mapRows, normalizedColumns, powerHint, rowsFromText } from "./spec-map";
 import type { CategorySlug, ImportDraft, SpecItem } from "./types";
 
 const HTML_TYPES = /text\/html|application\/xhtml\+xml/;
@@ -19,6 +20,7 @@ export async function scanProductPage(rawUrl: string): Promise<ImportDraft> {
   let category: CategorySlug | null = guessCategory(html?.name, page.url, html?.description);
   const rule = mapRows(html?.rows ?? [], category);
   let specs: SpecItem[] = rule.specs;
+  const unmapped = [...rule.unmapped];
   let name = html?.name ?? null;
   let brandName = html?.brandName ?? null;
   let model = html?.model ?? null;
@@ -29,16 +31,44 @@ export async function scanProductPage(rawUrl: string): Promise<ImportDraft> {
   let usedAi = false;
   const datasheets = isPdf ? [{ url: page.url, label: "Datasheet" }] : html!.datasheets;
 
-  if (isAiConfigured()) {
-    let pdf: Buffer | null = isPdf ? page.body : null;
-    if (!pdf && datasheets[0]) {
-      try {
-        const sheet = await safeFetch(datasheets[0].url, { maxBytes: 15 * 1024 * 1024, accept: "application/pdf,*/*;q=0.5", allowTypes: PDF_TYPES, timeoutMs: 25_000 });
-        if (sheet.body.subarray(0, 5).toString() === "%PDF-") pdf = sheet.body;
-      } catch (e) {
-        notes.push(`Không tải được datasheet (${e instanceof SafeFetchError ? e.message : "lỗi"}); AI chỉ đọc trang web.`);
-      }
+  // Datasheet PDF: tải 1 lần, đọc chữ miễn phí; nếu có AI thì gửi kèm cho AI
+  let pdf: Buffer | null = isPdf ? page.body : null;
+  if (!pdf && datasheets[0]) {
+    try {
+      const sheet = await safeFetch(datasheets[0].url, { maxBytes: 15 * 1024 * 1024, accept: "application/pdf,*/*;q=0.5", allowTypes: PDF_TYPES, timeoutMs: 25_000 });
+      if (sheet.body.subarray(0, 5).toString() === "%PDF-") pdf = sheet.body;
+      else notes.push("Link datasheet không phải file PDF.");
+    } catch (e) {
+      notes.push(`Không tải được datasheet (${e instanceof SafeFetchError ? e.message : "lỗi"}).`);
     }
+  }
+  if (pdf) {
+    try {
+      const text = await pdfText(pdf);
+      if (text.replace(/\s/g, "").length < 50) {
+        notes.push("Datasheet là ảnh scan, không đọc được chữ: cần nhập tay thông số.");
+      } else {
+        if (!category) category = guessCategory(text.slice(0, 2000));
+        if (isPdf && !name) name = text.split("\n").map((l) => l.trim()).find((l) => l.length > 3 && l.length < 120) ?? null;
+        if (!model) model = modelFromName(text.split("\n").slice(0, 20).join(" ")) ?? modelFromName(name);
+        const parsed = rowsFromText(text, powerHint(name, model));
+        const fromPdf = mapRows(parsed.rows, category, "datasheet");
+        const have = new Set(specs.map((x) => x.key));
+        specs = [...specs, ...fromPdf.specs.filter((x) => !have.has(x.key))];
+        unmapped.push(...fromPdf.unmapped);
+        if (parsed.multiColumn && fromPdf.specs.length) {
+          notes.push(parsed.column !== null
+            ? `Datasheet có nhiều cột (nhiều mức công suất): đã lấy cột thứ ${parsed.column + 1} khớp với công suất trong tên. Kiểm tra lại.`
+            : "Datasheet có nhiều cột (nhiều mức công suất/model): đã lấy cột cuối cùng. Kiểm tra và sửa cho đúng model.");
+        }
+      }
+    } catch (e) {
+      console.error("[import] pdf text failed", e);
+      notes.push("Không đọc được nội dung datasheet PDF.");
+    }
+  }
+
+  if (isAiConfigured()) {
     try {
       const ai = await aiExtract({ url: page.url, pageText: html?.text ?? "", rows: html?.rows ?? [], hint: { name, brand: brandName, model, category }, pdf });
       if (ai) {
@@ -68,7 +98,7 @@ export async function scanProductPage(rawUrl: string): Promise<ImportDraft> {
       notes.push("AI gặp lỗi; chỉ dùng dữ liệu quét thường.");
     }
   } else {
-    notes.push("Chưa cấu hình ANTHROPIC_API_KEY: chỉ quét thường, thông số trong PDF cần nhập tay.");
+    notes.push("Đang dùng quét thường (miễn phí). Kiểm tra kỹ thông số với datasheet trước khi xuất bản.");
   }
 
   const norm = normalizedColumns(category, specs, `${name ?? ""} ${productType ?? ""}`);
@@ -80,7 +110,7 @@ export async function scanProductPage(rawUrl: string): Promise<ImportDraft> {
     images: html?.images ?? [],
     datasheets,
     specs,
-    unmapped: rule.unmapped.slice(0, 60),
+    unmapped: unmapped.slice(0, 80),
     capacity: norm.capacity,
     unit: norm.unit,
     productType: productType ?? norm.productType,

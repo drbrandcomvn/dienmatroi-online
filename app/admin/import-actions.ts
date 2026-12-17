@@ -62,9 +62,11 @@ const SaveInput = z.object({
   images: z.array(z.string().url().max(2000)).max(8),
   imagesAllowed: z.boolean(),
   imageCredit: z.string().trim().max(300).nullable(),
+  // Không bao giờ xuất bản thẳng từ trang nhập: chỉ Nháp hoặc Chờ duyệt
+  status: z.enum(["draft", "review"]),
 });
 
-/** Bước 2: lưu bản nháp. Luôn status=draft, giá "liên hệ", có source_url. */
+/** Bước 2: lưu bản nháp. Chỉ status draft/review (không xuất bản), giá "liên hệ", có source_url. */
 export async function saveImportedProduct(_prev: { error?: string }, fd: FormData): Promise<{ error?: string }> {
   const staff = await assertStaff([...EDITORS]);
   let input: z.infer<typeof SaveInput>;
@@ -120,7 +122,7 @@ export async function saveImportedProduct(_prev: { error?: string }, fd: FormDat
     short_description: input.shortDescription, datasheet_url: input.datasheetUrl,
     capacity: input.capacity, unit: input.unit, product_type: input.productType, phase: input.phase,
     warranty_years: input.warrantyYears, specifications: input.specifications,
-    source_url: input.sourceUrl, imported_at: new Date().toISOString(), status: "draft",
+    source_url: input.sourceUrl, imported_at: new Date().toISOString(), status: input.status,
   };
   if (imageUrls.length) {
     row.thumbnail_url = imageUrls[0];

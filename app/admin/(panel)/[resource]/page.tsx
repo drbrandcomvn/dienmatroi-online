@@ -69,17 +69,25 @@ export default async function ResourceList({ params, searchParams }: PageProps<"
       {error && <p role="alert" className="text-destructive">Lỗi tải dữ liệu: {error.message}</p>}
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full text-sm">
-          <thead className="bg-surface text-left"><tr>{r.listColumns.map((c) => <th key={c} scope="col" className="p-3 font-medium">{labelOf(c)}</th>)}<th className="p-3" /></tr></thead>
+          <thead className="bg-surface text-left"><tr>{r.thumbColumn && <th scope="col" className="w-16 p-3 font-medium">Ảnh</th>}{r.listColumns.map((c) => <th key={c} scope="col" className="p-3 font-medium">{labelOf(c)}</th>)}<th className="p-3" /></tr></thead>
           <tbody>
             {rows.map((row) => (
               <tr key={String(row.id)} className="border-t hover:bg-muted/40">
+                {r.thumbColumn && (
+                  <td className="p-2">
+                    {typeof row[r.thumbColumn] === "string" && row[r.thumbColumn]
+                      // eslint-disable-next-line @next/next/no-img-element -- ảnh thu nhỏ trong Admin
+                      ? <img src={String(row[r.thumbColumn])} alt="" loading="lazy" className="size-12 rounded border bg-muted object-contain" />
+                      : <span className="flex size-12 items-center justify-center rounded border bg-muted text-[10px] text-muted-foreground">Chưa có</span>}
+                  </td>
+                )}
                 {r.listColumns.map((c, i) => (
                   <td key={c} className="max-w-xs truncate p-3">{i === 0 ? <Link href={`/admin/${r.key}/${row.id}/`} className="font-medium text-primary hover:underline">{cell(row[c])}</Link> : cell(row[c])}</td>
                 ))}
                 <td className="p-3 text-right">{r.publicPath?.(row) && <Link href={r.publicPath(row)!} target="_blank" className="text-xs text-muted-foreground hover:underline">Xem</Link>}</td>
               </tr>
             ))}
-            {rows.length === 0 && <tr><td colSpan={r.listColumns.length + 1} className="p-6 text-center text-muted-foreground">Chưa có dữ liệu</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={r.listColumns.length + (r.thumbColumn ? 2 : 1)} className="p-6 text-center text-muted-foreground">Chưa có dữ liệu</td></tr>}
           </tbody>
         </table>
       </div>

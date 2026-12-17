@@ -43,7 +43,7 @@ export default async function EditResource({ params, searchParams }: PageProps<"
         </div>
       </div>
       {saved && <p role="status" className="rounded-md bg-accent p-3 text-sm">Đã tạo {r.singular}.</p>}
-      {imported && <p role="status" className="rounded-md bg-accent p-3 text-sm">Đã lưu bản nháp từ link hãng.{imported === "thieu-anh" ? " Một số ảnh không tải được, anh tải lên thủ công nếu cần." : ""} Kiểm tra lại thông số với datasheet rồi mới chuyển sang &quot;Đã xuất bản&quot;.</p>}
+      {imported && <p role="status" className="rounded-md bg-accent p-3 text-sm">Đã lưu sản phẩm từ link hãng (chưa xuất bản).{imported === "thieu-anh" ? " Một số ảnh không tải được, anh tải lên thủ công nếu cần." : ""} Kiểm tra lại thông số với datasheet rồi mới chuyển sang &quot;Đã xuất bản&quot;.</p>}
       {r.notice && <p className="rounded-md border border-warning bg-warning/10 p-3 text-sm">{r.notice}</p>}
       <ResourceForm action={saveResource.bind(null, r.key, id)} fields={r.fields} values={row} options={options} joins={joins} isEdit />
       {children.map(({ config, index, rows, options: childOptions }) => (

@@ -62,6 +62,7 @@ function Review({ scan, draft, categories, brands }: { scan: ScanState; draft: I
   const [specs, setSpecs] = useState(draft.specs.map((s) => ({ ...s, value: String(s.value), on: true })));
   const [images, setImages] = useState<string[]>(draft.images.slice(0, 4));
   const [allowed, setAllowed] = useState(false);
+  const [status, setStatus] = useState<"draft" | "review">("review");
   const [credit, setCredit] = useState(`Ảnh: ${draft.brandName ?? draft.host} (${draft.host})`);
   const catSlug = categories.find((c) => c.id === categoryId)?.slug ?? "";
   const keyOptions = useMemo(() => [...(SPEC_GROUPS[catSlug] ?? []), ...Object.keys(SPEC_LABELS).filter((k) => !(SPEC_GROUPS[catSlug] ?? []).includes(k))], [catSlug]);
@@ -79,6 +80,7 @@ function Review({ scan, draft, categories, brands }: { scan: ScanState; draft: I
       return [s.key, s.value.trim() !== "" && Number.isFinite(n) && /^-?[\d.,]+$/.test(s.value.trim()) ? n : s.value.trim()];
     })),
     images: allowed ? images : [], imagesAllowed: allowed, imageCredit: allowed ? credit.trim() || null : null,
+    status,
   });
 
   return (
@@ -194,11 +196,18 @@ function Review({ scan, draft, categories, brands }: { scan: ScanState; draft: I
       </fieldset>
 
       {state.error && <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{state.error}</p>}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-2 text-sm">
+          <span className="font-medium">Trạng thái</span>
+          <select className="h-10 rounded-md border bg-background px-3 text-sm" value={status} onChange={(e) => setStatus(e.target.value as "draft" | "review")}>
+            <option value="review">Chờ duyệt</option>
+            <option value="draft">Nháp</option>
+          </select>
+        </label>
         <Button type="submit" disabled={saving || !name.trim() || !model.trim() || !categoryId || (!brandId && !newBrand.trim())}>
-          {saving ? <Loader2 className="animate-spin" /> : <Save />} {scan.existing ? "Cập nhật bản nháp" : "Lưu thành bản nháp"}
+          {saving ? <Loader2 className="animate-spin" /> : <Save />} {scan.existing ? "Cập nhật sản phẩm" : "Lưu sản phẩm"}
         </Button>
-        <span className="text-xs text-muted-foreground">Sau khi lưu, trang sửa sản phẩm sẽ mở để anh kiểm tra lần cuối.</span>
+        <span className="text-xs text-muted-foreground">Chưa hiện trên website cho tới khi chuyển sang &quot;Đã xuất bản&quot; trong trang sửa.</span>
       </div>
     </form>
   );

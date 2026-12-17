@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
   // Gói gọn server để chạy trên Hostinger Node.js (node .next/standalone/server.js)
   output: "standalone",
   poweredByHeader: false,
+  // Thư viện đọc PDF (pdf.js) nạp từ node_modules lúc chạy thay vì gói vào bundle
+  serverExternalPackages: ["unpdf"],
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: supabaseHost

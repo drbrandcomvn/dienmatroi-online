@@ -46,3 +46,29 @@ describe("tiện ích", () => {
   });
   it("modelFromName", () => expect(modelFromName("Deye SUN-10K-SG04LP3-EU Hybrid")).toBe("SUN-10K-SG04LP3-EU"));
 });
+
+import { powerHint, rowsFromText } from "@/lib/products/import/spec-map";
+
+describe("datasheet PDF (quét thường)", () => {
+  const text = "HMX-72HD Datasheet\nMaximum Power (Pmax/W) 570 575 580\nOpen Circuit Voltage (Voc/V) 51.6 51.8 52.1\nShort Circuit Current (Isc/A) 13.9 13.95 14.02\nModule Efficiency (%) 22.1 22.3 22.5\nCell Type N-type TOPCon\nDimensions 2278 x 1134 x 30 mm\nWeight: 32.5 kg";
+  it("chọn cột theo công suất trong tên", () => {
+    const hint = powerHint("Hi-MO X 575W");
+    expect(hint).toBe(575);
+    const { rows, multiColumn, column } = rowsFromText(text, hint);
+    expect(multiColumn).toBe(true);
+    expect(column).toBe(1);
+    const v = Object.fromEntries(mapRows(rows, "tam-pin", "datasheet").specs.map((s) => [s.key, s.value]));
+    expect(v).toMatchObject({ power_wp: 575, voc_v: 51.8, isc_a: 13.95, efficiency_pct: 22.3, cell_type: "N-type TOPCon", dimensions_mm: "2278 x 1134 x 30 mm" });
+  });
+  it("không có gợi ý thì lấy cột cuối", () => {
+    const v = Object.fromEntries(mapRows(rowsFromText(text, null).rows, "tam-pin").specs.map((s) => [s.key, s.value]));
+    expect(v.power_wp).toBe(580);
+  });
+});
+
+describe("model", () => {
+  it("không lấy công suất làm model", () => {
+    expect(modelFromName("Tấm Pin Năng Lượng Mặt Trời 500W Jinko Solar")).toBeNull();
+    expect(modelFromName("Jinko Tiger Neo JKM500N-60HL4-V 500W")).toBe("JKM500N-60HL4-V");
+  });
+});

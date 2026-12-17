@@ -55,6 +55,8 @@ export interface Resource {
   searchColumns: string[];
   orderBy: { column: string; ascending: boolean };
   hasStatus?: boolean;
+  /** Cột ảnh hiển thị thu nhỏ đầu mỗi dòng trong danh sách */
+  thumbColumn?: string;
   publicPath?: (row: Record<string, unknown>) => string | null;
   tags: (row: Record<string, unknown>) => string[];
   joins?: JoinField[];
@@ -125,7 +127,7 @@ export const RESOURCES: Resource[] = [
     ],
   },
   {
-    key: "san-pham", table: "products", label: "Sản phẩm", singular: "sản phẩm", roles: EDITORS, hasStatus: true,
+    key: "san-pham", table: "products", label: "Sản phẩm", singular: "sản phẩm", roles: EDITORS, hasStatus: true, thumbColumn: "thumbnail_url",
     listColumns: ["name", "model", "price_type", "status"], searchColumns: ["name", "model", "slug"],
     orderBy: { column: "updated_at", ascending: false },
     notice: "Chỉ nhập thông số từ datasheet chính thức. Giá phải có nguồn; không có giá thì chọn \"Giá liên hệ\".",

@@ -69,7 +69,9 @@ const IMG_SKIP = /(logo|icon|sprite|favicon|avatar|banner-?ads|placeholder|loadi
 export function modelFromName(name: string | null): string | null {
   if (!name) return null;
   const tokens = name.match(/[A-Z0-9][A-Z0-9\-_/.]{3,}[A-Z0-9]/gi) ?? [];
-  const m = tokens.filter((t) => /[A-Z]/i.test(t) && /\d/.test(t)).sort((a, b) => b.length - a.length)[0];
+  const m = tokens
+    .filter((t) => /[A-Z]/i.test(t) && /\d/.test(t) && !/^\d+([.,]\d+)?(w|wp|kw|kwp|kwh|wh|v|a|ah|mm|kg)$/i.test(t))
+    .sort((a, b) => b.length - a.length)[0];
   return m ?? null;
 }
 
