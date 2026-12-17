@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:sql": "bash tests/sql/run.sh",
+    "seed:build": "node scripts/build-seed.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.21",
@@ -38,5 +42,8 @@
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20.9"
   }
 }
