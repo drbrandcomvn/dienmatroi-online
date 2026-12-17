@@ -66,4 +66,12 @@ end $$;
 do $$ begin
   if exists (select 1 from leads where lead_code !~ '^DMT-\d{6}-\d{5}$') then raise exception 'lead_code sai định dạng'; end if;
 end $$;
+-- 7. Hàm nhạy cảm không gọi trực tiếp được (0004)
+do $$ begin
+  if has_function_privilege('anon', 'public.lead_stats()', 'execute') then raise exception 'anon gọi được lead_stats'; end if;
+  if has_function_privilege('authenticated', 'public.handle_new_user()', 'execute') then raise exception 'authenticated gọi được handle_new_user'; end if;
+  if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('is_staff', 'auth_role')) then
+    raise exception 'hàm phân quyền còn ở schema public';
+  end if;
+end $$;
 select 'RLS OK' as result;
