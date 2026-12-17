@@ -1,0 +1,100 @@
+{
+  "_note": "DỮ LIỆU MẪU CHỈ DÙNG CHO DEVELOPMENT. Thương hiệu, sản phẩm, nhà thầu, công trình đều là hư cấu. KHÔNG chạy trên production.",
+  "calculatorDev": {
+    "installation_cost_by_type": { "on_grid": 9000000, "hybrid": 12000000, "off_grid": 14000000, "storage": 12000000 },
+    "battery_cost_per_kwh": 6000000,
+    "default_installation_cost": 9000000
+  },
+  "brands": [
+    { "slug": "mau-solar-a", "name": "Mẫu Solar A", "country": "Hư cấu", "description": "Thương hiệu hư cấu dùng cho dữ liệu mẫu." },
+    { "slug": "mau-solar-b", "name": "Mẫu Solar B", "country": "Hư cấu", "description": "Thương hiệu hư cấu dùng cho dữ liệu mẫu." },
+    { "slug": "mau-inverter-c", "name": "Mẫu Inverter C", "country": "Hư cấu", "description": "Thương hiệu hư cấu dùng cho dữ liệu mẫu." },
+    { "slug": "mau-inverter-d", "name": "Mẫu Inverter D", "country": "Hư cấu", "description": "Thương hiệu hư cấu dùng cho dữ liệu mẫu." },
+    { "slug": "mau-battery-e", "name": "Mẫu Battery E", "country": "Hư cấu", "description": "Thương hiệu hư cấu dùng cho dữ liệu mẫu." },
+    { "slug": "mau-vat-tu-f", "name": "Mẫu Vật tư F", "country": "Hư cấu", "description": "Thương hiệu hư cấu dùng cho dữ liệu mẫu." }
+  ],
+  "products": [
+    { "slug": "mau-tam-pin-a-450", "name": "[Mẫu] Tấm pin A Mono 450W", "category": "tam-pin", "brand": "mau-solar-a", "model": "A-M450", "capacity": 450, "unit": "Wp", "product_type": "mono-perc", "segments": ["household", "rental"], "warranty_years": 12, "price_type": "contact", "featured": true,
+      "short_description": "Tấm pin mẫu công suất 450Wp dùng để thử giao diện.", "description": "Sản phẩm hư cấu phục vụ kiểm thử bộ lọc, so sánh và trang chi tiết.",
+      "specifications": { "power_wp": 450, "voc_v": 49.5, "vmp_v": 41.4, "isc_a": 11.6, "imp_a": 10.9, "efficiency_pct": 20.7, "dimensions_mm": "1903 x 1134 x 30", "cell_type": "Mono PERC", "technology": "Half-cut" },
+      "pros": ["Kích thước phổ biến cho mái nhà dân"], "cons": ["Hiệu suất thấp hơn công nghệ TOPCon"] },
+    { "slug": "mau-tam-pin-a-580", "name": "[Mẫu] Tấm pin A TOPCon 580W", "category": "tam-pin", "brand": "mau-solar-a", "model": "A-T580", "capacity": 580, "unit": "Wp", "product_type": "topcon", "segments": ["business", "factory"], "warranty_years": 15, "price_type": "contact", "featured": true,
+      "short_description": "Tấm pin mẫu công suất lớn cho mái nhà xưởng.", "description": "Sản phẩm hư cấu phục vụ kiểm thử.",
+      "specifications": { "power_wp": 580, "voc_v": 51.8, "vmp_v": 43.2, "isc_a": 14.1, "imp_a": 13.4, "efficiency_pct": 22.5, "dimensions_mm": "2278 x 1134 x 30", "cell_type": "N-type", "technology": "TOPCon, Bifacial" },
+      "pros": ["Công suất cao trên mỗi tấm"], "cons": ["Kích thước lớn, khó thi công mái nhỏ"] },
+    { "slug": "mau-tam-pin-b-550", "name": "[Mẫu] Tấm pin B Mono 550W", "category": "tam-pin", "brand": "mau-solar-b", "model": "B-M550", "capacity": 550, "unit": "Wp", "product_type": "mono-perc", "segments": ["household", "business"], "warranty_years": 12, "price_type": "contact",
+      "short_description": "Tấm pin mẫu 550Wp.", "description": "Sản phẩm hư cấu phục vụ kiểm thử.",
+      "specifications": { "power_wp": 550, "voc_v": 49.9, "vmp_v": 41.9, "isc_a": 13.9, "imp_a": 13.1, "efficiency_pct": 21.3, "dimensions_mm": "2279 x 1134 x 35", "cell_type": "Mono PERC", "technology": "Half-cut" },
+      "pros": [], "cons": [] },
+    { "slug": "mau-inverter-c-5k", "name": "[Mẫu] Inverter C hòa lưới 5kW 1 pha", "category": "bien-tan", "brand": "mau-inverter-c", "model": "C-G5K-1P", "capacity": 5, "unit": "kW", "product_type": "on-grid", "phase": 1, "segments": ["household", "rental"], "warranty_years": 5, "price_type": "contact", "featured": true,
+      "short_description": "Inverter hòa lưới mẫu 5kW cho hộ gia đình.", "description": "Sản phẩm hư cấu phục vụ kiểm thử.",
+      "specifications": { "ac_power_kw": 5, "max_dc_power_kw": 7.5, "phase": 1, "mppt_count": 2, "strings": 2, "mppt_voltage_range_v": "80-550", "max_dc_voltage_v": 600, "inverter_type": "Hòa lưới", "efficiency_pct": 97.6 },
+      "pros": [], "cons": [] },
+    { "slug": "mau-inverter-d-hybrid-6k", "name": "[Mẫu] Inverter D Hybrid 6kW 1 pha", "category": "bien-tan", "brand": "mau-inverter-d", "model": "D-H6K-1P", "capacity": 6, "unit": "kW", "product_type": "hybrid", "phase": 1, "segments": ["household"], "warranty_years": 5, "price_type": "contact", "featured": true,
+      "short_description": "Inverter hybrid mẫu hỗ trợ pin lưu trữ điện áp thấp.", "description": "Sản phẩm hư cấu phục vụ kiểm thử.",
+      "specifications": { "ac_power_kw": 6, "max_dc_power_kw": 7.8, "phase": 1, "mppt_count": 2, "strings": 2, "mppt_voltage_range_v": "120-500", "max_dc_voltage_v": 550, "inverter_type": "Hybrid", "efficiency_pct": 97.2 },
+      "pros": [], "cons": [] },
+    { "slug": "mau-inverter-c-30k-3p", "name": "[Mẫu] Inverter C hòa lưới 30kW 3 pha", "category": "bien-tan", "brand": "mau-inverter-c", "model": "C-G30K-3P", "capacity": 30, "unit": "kW", "product_type": "on-grid", "phase": 3, "segments": ["business", "factory"], "warranty_years": 5, "price_type": "contact",
+      "short_description": "Inverter 3 pha mẫu cho nhà xưởng.", "description": "Sản phẩm hư cấu phục vụ kiểm thử.",
+      "specifications": { "ac_power_kw": 30, "max_dc_power_kw": 45, "phase": 3, "mppt_count": 3, "strings": 6, "mppt_voltage_range_v": "200-1000", "max_dc_voltage_v": 1100, "inverter_type": "Hòa lưới", "efficiency_pct": 98.6 },
+      "pros": [], "cons": [] },
+    { "slug": "mau-pin-luu-tru-e-5kwh", "name": "[Mẫu] Pin lưu trữ E LFP 5kWh", "category": "pin-luu-tru", "brand": "mau-battery-e", "model": "E-LV5", "capacity": 5, "unit": "kWh", "product_type": "lfp", "segments": ["household"], "warranty_years": 10, "price_type": "contact", "featured": true,
+      "short_description": "Pin lưu trữ mẫu 5kWh điện áp thấp.", "description": "Sản phẩm hư cấu phục vụ kiểm thử.",
+      "specifications": { "capacity_kwh": 5.12, "voltage_v": 51.2, "chemistry": "LiFePO4", "dod_pct": 90, "charge_discharge_kw": 2.5, "cycles": 6000, "lifetime_years": 10, "expandable": "Tối đa 6 module" },
+      "pros": [], "cons": [] },
+    { "slug": "mau-pin-luu-tru-e-10kwh", "name": "[Mẫu] Pin lưu trữ E LFP 10kWh", "category": "pin-luu-tru", "brand": "mau-battery-e", "model": "E-LV10", "capacity": 10, "unit": "kWh", "product_type": "lfp", "segments": ["household", "business"], "warranty_years": 10, "price_type": "contact",
+      "short_description": "Pin lưu trữ mẫu 10kWh.", "description": "Sản phẩm hư cấu phục vụ kiểm thử.",
+      "specifications": { "capacity_kwh": 10.24, "voltage_v": 51.2, "chemistry": "LiFePO4", "dod_pct": 90, "charge_discharge_kw": 5, "cycles": 6000, "lifetime_years": 10, "expandable": "Tối đa 4 module" },
+      "pros": [], "cons": [] },
+    { "slug": "mau-khung-nhom-f", "name": "[Mẫu] Bộ khung nhôm mái tôn F", "category": "vat-tu", "brand": "mau-vat-tu-f", "model": "F-RAIL", "capacity": null, "unit": "bộ", "product_type": "mounting", "segments": ["household", "business", "factory"], "warranty_years": 10, "price_type": "contact",
+      "short_description": "Khung giá đỡ mẫu cho mái tôn.", "description": "Sản phẩm hư cấu phục vụ kiểm thử.",
+      "specifications": { "accessory_type": "Khung giá đỡ", "material": "Nhôm 6005-T5", "dimensions": "Thanh 4,2 m" },
+      "pros": [], "cons": [] },
+    { "slug": "mau-cap-dc-f-4mm", "name": "[Mẫu] Cáp DC F 4mm²", "category": "vat-tu", "brand": "mau-vat-tu-f", "model": "F-DC4", "capacity": 4, "unit": "mm²", "product_type": "cable", "segments": ["household", "business", "factory"], "warranty_years": null, "price_type": "contact",
+      "short_description": "Cáp DC mẫu tiết diện 4mm².", "description": "Sản phẩm hư cấu phục vụ kiểm thử.",
+      "specifications": { "accessory_type": "Cáp DC", "electrical": "1500 V DC", "material": "Đồng mạ thiếc", "dimensions": "4 mm²" },
+      "pros": [], "cons": [] }
+  ],
+  "compatibilities": [
+    { "a": "mau-inverter-d-hybrid-6k", "b": "mau-pin-luu-tru-e-5kwh", "relation_type": "inverter_battery", "verified_source": "Dữ liệu mẫu – không phải kiểm chứng thật" },
+    { "a": "mau-tam-pin-a-450", "b": "mau-inverter-c-5k", "relation_type": "panel_inverter", "verified_source": "Dữ liệu mẫu – không phải kiểm chứng thật" }
+  ],
+  "combos": [
+    { "slug": "mau-combo-on-grid-5kwp", "name": "[Mẫu] Combo hòa lưới 5,4 kWp gia đình", "system_type": "on_grid", "system_capacity_kwp": 5.4, "phase": 1, "battery_capacity_kwh": null, "estimated_price": null, "suitable_customer_types": ["household", "rental"], "minimum_roof_area": 33, "featured": true,
+      "description": "Combo mẫu cho hộ gia đình dùng điện chủ yếu ban ngày.", "warranty_description": "Theo chính sách bảo hành của từng thiết bị (dữ liệu mẫu).",
+      "items": [ { "product": "mau-tam-pin-a-450", "quantity": 12, "role": "panel" }, { "product": "mau-inverter-c-5k", "quantity": 1, "role": "inverter" }, { "product": "mau-khung-nhom-f", "quantity": 1, "role": "mounting" }, { "product": "mau-cap-dc-f-4mm", "quantity": 50, "role": "cable", "notes": "mét" } ] },
+    { "slug": "mau-combo-hybrid-6kwp-5kwh", "name": "[Mẫu] Combo hybrid 6,3 kWp + pin 5 kWh", "system_type": "hybrid", "system_capacity_kwp": 6.3, "phase": 1, "battery_capacity_kwh": 5.12, "estimated_price": null, "suitable_customer_types": ["household"], "minimum_roof_area": 38, "featured": true,
+      "description": "Combo mẫu có lưu trữ cho gia đình cần điện dự phòng.", "warranty_description": "Theo chính sách bảo hành của từng thiết bị (dữ liệu mẫu).",
+      "items": [ { "product": "mau-tam-pin-a-450", "quantity": 14, "role": "panel" }, { "product": "mau-inverter-d-hybrid-6k", "quantity": 1, "role": "inverter" }, { "product": "mau-pin-luu-tru-e-5kwh", "quantity": 1, "role": "battery" }, { "product": "mau-khung-nhom-f", "quantity": 1, "role": "mounting" } ] },
+    { "slug": "mau-combo-nha-xuong-35kwp", "name": "[Mẫu] Combo nhà xưởng 34,8 kWp 3 pha", "system_type": "on_grid", "system_capacity_kwp": 34.8, "phase": 3, "battery_capacity_kwh": null, "estimated_price": null, "suitable_customer_types": ["business", "factory"], "minimum_roof_area": 210, "featured": true,
+      "description": "Combo mẫu cho nhà xưởng vận hành ban ngày.", "warranty_description": "Theo chính sách bảo hành của từng thiết bị (dữ liệu mẫu).",
+      "items": [ { "product": "mau-tam-pin-a-580", "quantity": 60, "role": "panel" }, { "product": "mau-inverter-c-30k-3p", "quantity": 1, "role": "inverter" }, { "product": "mau-khung-nhom-f", "quantity": 6, "role": "mounting" } ] }
+  ],
+  "contractors": [
+    { "slug": "cong-ty-mau-nang-xanh", "company_name": "[Mẫu] Công ty Năng Lượng Xanh Mẫu", "province": "ho-chi-minh", "service_areas": ["ho-chi-minh", "dong-nai", "tay-ninh"], "address": "Địa chỉ mẫu, TP. Hồ Chí Minh", "experience_years": 6, "customer_segments": ["household", "business"], "services": ["Tư vấn", "Thiết kế", "Thi công", "Bảo trì"], "brands": ["mau-solar-a", "mau-inverter-c"], "verification_status": "unverified", "featured": true,
+      "description": "Hồ sơ nhà thầu hư cấu phục vụ kiểm thử giao diện.", "capabilities": "Dữ liệu mẫu." },
+    { "slug": "cong-ty-mau-mat-troi-viet", "company_name": "[Mẫu] Công ty Mặt Trời Việt Mẫu", "province": "dong-nai", "service_areas": ["dong-nai", "ho-chi-minh"], "address": "Địa chỉ mẫu, Đồng Nai", "experience_years": 9, "customer_segments": ["factory", "business"], "services": ["Thiết kế", "Thi công", "Vận hành"], "brands": ["mau-solar-a", "mau-inverter-c", "mau-battery-e"], "verification_status": "unverified", "featured": true,
+      "description": "Hồ sơ nhà thầu hư cấu phục vụ kiểm thử giao diện.", "capabilities": "Dữ liệu mẫu." },
+    { "slug": "cong-ty-mau-dien-sach-mien-bac", "company_name": "[Mẫu] Công ty Điện Sạch Miền Bắc Mẫu", "province": "ha-noi", "service_areas": ["ha-noi", "bac-ninh", "hai-phong"], "address": "Địa chỉ mẫu, TP. Hà Nội", "experience_years": 4, "customer_segments": ["household"], "services": ["Tư vấn", "Thi công"], "brands": ["mau-solar-b", "mau-inverter-d", "mau-battery-e"], "verification_status": "unverified",
+      "description": "Hồ sơ nhà thầu hư cấu phục vụ kiểm thử giao diện.", "capabilities": "Dữ liệu mẫu." }
+  ],
+  "projects": [
+    { "slug": "mau-cong-trinh-nha-pho-6kwp", "name": "[Mẫu] Nhà phố 6,3 kWp hybrid", "contractor": "cong-ty-mau-dien-sach-mien-bac", "province": "ha-noi", "project_type": "household", "system_type": "hybrid", "capacity_kwp": 6.3, "panel_brand": "Mẫu Solar B", "inverter_brand": "Mẫu Inverter D", "battery_brand": "Mẫu Battery E", "completed_at": "2026-06-15", "featured": true, "project_description": "Công trình hư cấu phục vụ kiểm thử.", "image_credit": "Không có ảnh (dữ liệu mẫu)" },
+    { "slug": "mau-cong-trinh-nha-xuong-120kwp", "name": "[Mẫu] Nhà xưởng 120 kWp", "contractor": "cong-ty-mau-mat-troi-viet", "province": "dong-nai", "project_type": "factory", "system_type": "on_grid", "capacity_kwp": 120, "panel_brand": "Mẫu Solar A", "inverter_brand": "Mẫu Inverter C", "battery_brand": null, "completed_at": "2026-03-20", "featured": true, "project_description": "Công trình hư cấu phục vụ kiểm thử.", "image_credit": "Không có ảnh (dữ liệu mẫu)" },
+    { "slug": "mau-cong-trinh-nha-tro-10kwp", "name": "[Mẫu] Dãy nhà trọ 10 kWp", "contractor": "cong-ty-mau-nang-xanh", "province": "ho-chi-minh", "project_type": "rental", "system_type": "on_grid", "capacity_kwp": 10, "panel_brand": "Mẫu Solar A", "inverter_brand": "Mẫu Inverter C", "battery_brand": null, "completed_at": "2026-09-02", "project_description": "Công trình hư cấu phục vụ kiểm thử.", "image_credit": "Không có ảnh (dữ liệu mẫu)" }
+  ],
+  "articles": [
+    { "slug": "mau-dien-mat-troi-hoa-luoi-la-gi", "title": "[Mẫu] Điện mặt trời hòa lưới là gì?", "category": "kien-thuc", "author_name": "Ban biên tập (mẫu)", "published_at": "2026-12-01T08:00:00+07:00",
+      "excerpt": "Bài viết mẫu để kiểm thử bố cục trang chi tiết, mục lục và FAQ.",
+      "content": "> Đây là bài viết mẫu dùng cho môi trường development. Nội dung thật cần được biên tập và có nguồn tham khảo.\n\n## Khái niệm\n\nHệ thống hòa lưới đấu nối song song với lưới điện, ưu tiên cấp điện cho phụ tải trong giờ có nắng.\n\n## Thành phần chính\n\n- Tấm pin\n- Inverter hòa lưới\n- Khung giá đỡ, cáp và thiết bị bảo vệ\n\n## Khi nào nên chọn\n\nPhù hợp khi phần lớn điện năng được tiêu thụ vào ban ngày.\n\n### Lưu ý\n\nKết quả thực tế phụ thuộc khảo sát mái và phụ tải.",
+      "faq": [ { "q": "Hệ hòa lưới có hoạt động khi mất điện lưới không?", "a": "Câu trả lời mẫu: cần kiểm tra cấu hình thiết bị cụ thể." } ] },
+    { "slug": "mau-cach-doc-thong-so-tam-pin", "title": "[Mẫu] Cách đọc thông số tấm pin", "category": "huong-dan", "author_name": "Ban biên tập (mẫu)", "published_at": "2026-12-05T08:00:00+07:00",
+      "excerpt": "Bài viết mẫu giải thích các thông số Voc, Vmp, Isc, Imp.",
+      "content": "> Đây là bài viết mẫu dùng cho môi trường development.\n\n## Công suất danh định\n\nCông suất đo ở điều kiện thử nghiệm tiêu chuẩn.\n\n## Điện áp và dòng điện\n\nVoc, Vmp, Isc, Imp dùng để ghép chuỗi phù hợp dải MPPT của inverter.",
+      "faq": [] },
+    { "slug": "mau-so-sanh-inverter-hoa-luoi-va-hybrid", "title": "[Mẫu] So sánh inverter hòa lưới và hybrid", "category": "so-sanh", "author_name": "Ban biên tập (mẫu)", "published_at": "2026-12-10T08:00:00+07:00",
+      "excerpt": "Bài viết mẫu kiểm thử chuyên mục So sánh.",
+      "content": "> Đây là bài viết mẫu dùng cho môi trường development.\n\n## Điểm khác nhau\n\nInverter hybrid quản lý thêm pin lưu trữ.\n\n## Lựa chọn theo nhu cầu\n\nTùy thời gian sử dụng điện và nhu cầu dự phòng.",
+      "faq": [] }
+  ]
+}

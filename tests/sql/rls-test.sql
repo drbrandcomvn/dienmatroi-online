@@ -1,0 +1,69 @@
+-- Kiểm thử RLS. Chạy sau migration + seed trên DB test. Mỗi khối DO báo lỗi nếu quy tắc bị vi phạm.
+\set ON_ERROR_STOP 1
+-- Chuẩn bị 3 tài khoản
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-00000000000a', 'admin@test'),
+  ('00000000-0000-0000-0000-00000000000e', 'editor@test'),
+  ('00000000-0000-0000-0000-00000000000c', 'sales@test') on conflict do nothing;
+update profiles set role = 'super_admin' where id = '00000000-0000-0000-0000-00000000000a';
+update profiles set role = 'editor' where id = '00000000-0000-0000-0000-00000000000e';
+insert into leads (submission_id, full_name, phone, need, source_type, consent, consent_at, consent_text, assigned_to)
+values (gen_random_uuid(), 'Khách A', '0900000001', 'household', 'consultation', true, now(), 'test', '00000000-0000-0000-0000-00000000000c'),
+       (gen_random_uuid(), 'Khách B', '0900000002', 'factory', 'calculator', true, now(), 'test', null);
+update products set status = 'draft' where slug = 'mau-cap-dc-f-4mm';
+
+-- 1. anon: không đọc Lead, không ghi bảng nào, chỉ thấy sản phẩm published
+set role anon;
+do $$ begin
+  if (select count(*) from leads) <> 0 then raise exception 'anon đọc được leads'; end if;
+  if exists (select 1 from products where status <> 'published') then raise exception 'anon thấy sản phẩm nháp'; end if;
+  begin insert into leads (submission_id, full_name, phone, need, source_type, consent, consent_at, consent_text) values (gen_random_uuid(),'x','0900000000','x','other',true,now(),'x'); raise exception 'anon ghi được leads';
+  exception when insufficient_privilege then null; end;
+  begin insert into brands (name, slug) values ('x','x'); raise exception 'anon ghi được brands';
+  exception when insufficient_privilege then null; end;
+  if (select count(*) from rate_limits) <> 0 then raise exception 'anon đọc rate_limits'; end if;
+end $$;
+reset role;
+
+-- 2. sales: chỉ thấy Lead được giao, chỉ sửa status/notes, không sửa cấu hình
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+do $$ begin
+  if (select count(*) from leads) <> 1 then raise exception 'sales thấy sai số lead: %', (select count(*) from leads); end if;
+  update leads set status = 'contacted', notes = 'đã gọi';
+  begin update leads set phone = '0911111111'; raise exception 'sales sửa được phone';
+  exception when raise_exception then if sqlerrm like 'sales sửa%' then raise; end if; end;
+  update calculator_configs set peak_sun_hours = 5;
+  if exists (select 1 from calculator_configs where peak_sun_hours = 5) then raise exception 'sales sửa được cấu hình'; end if;
+  begin update profiles set role = 'super_admin' where id = auth.uid(); raise exception 'sales tự nâng quyền';
+  exception when raise_exception then if sqlerrm like 'sales tự%' then raise; end if; end;
+end $$;
+reset role;
+
+-- 3. editor: quản lý sản phẩm, không đọc Lead
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
+do $$ begin
+  if (select count(*) from leads) <> 0 then raise exception 'editor đọc được leads'; end if;
+  insert into brands (name, slug) values ('Brand test', 'brand-test');
+  if not exists (select 1 from products where status = 'draft') then raise exception 'editor không thấy nháp'; end if;
+end $$;
+reset role;
+
+-- 4. super admin: thấy tất cả, gọi được lead_stats
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+do $$ begin
+  if (select count(*) from leads) <> 2 then raise exception 'admin không thấy đủ lead'; end if;
+  if (lead_stats()->>'total')::int <> 2 then raise exception 'lead_stats sai'; end if;
+end $$;
+reset role;
+
+-- 5. Slug nhà thầu không được trùng slug tỉnh
+do $$ begin
+  begin insert into contractors (company_name, slug) values ('x', 'ha-noi'); raise exception 'trùng slug tỉnh vẫn ghi được';
+  exception when raise_exception then if sqlerrm like 'trùng slug%' then raise; end if; end;
+end $$;
+
+-- 6. Lead code đúng định dạng
+do $$ begin
+  if exists (select 1 from leads where lead_code !~ '^DMT-\d{6}-\d{5}$') then raise exception 'lead_code sai định dạng'; end if;
+end $$;
+select 'RLS OK' as result;
