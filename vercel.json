@@ -1,4 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [{ "path": "/api/webhooks/lead-sync/", "schedule": "0 1 * * *" }]
+  "crons": [
+    {
+      "path": "/api/webhooks/lead-sync/",
+      "schedule": "0 1 * * *"
+    }
+  ],
+  "regions": [
+    "sin1"
+  ]
 }

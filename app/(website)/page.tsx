@@ -70,9 +70,8 @@ export default async function HomePage() {
 
       <div className="mx-auto max-w-7xl space-y-20 px-4 py-16">
         {/* 4. Danh mục thiết bị */}
-        <section aria-labelledby="danh-muc">
+        <section aria-label="Danh mục thiết bị">
           <SectionHeading title="Danh mục thiết bị" description="Tra cứu thông số kỹ thuật, datasheet và so sánh tối đa 3 thiết bị cùng loại." />
-          <h2 id="danh-muc" className="sr-only">Danh mục thiết bị</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {CATEGORIES.map(({ href, label, desc, icon: Icon }) => (
               <Link key={href} href={href} className="group rounded-xl border bg-card p-6 transition hover:border-primary hover:shadow-md">
