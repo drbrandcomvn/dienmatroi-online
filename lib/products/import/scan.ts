@@ -50,7 +50,7 @@ export async function scanProductPage(rawUrl: string): Promise<ImportDraft> {
       } else {
         if (!category) category = guessCategory(text.slice(0, 2000));
         if (isPdf && !name) name = text.split("\n").map((l) => l.trim()).find((l) => l.length > 3 && l.length < 120) ?? null;
-        if (isPdf && !model) model = modelFromName(name);
+        if (!model) model = modelFromName(text.split("\n").slice(0, 20).join(" ")) ?? modelFromName(name);
         const parsed = rowsFromText(text, powerHint(name, model));
         const fromPdf = mapRows(parsed.rows, category, "datasheet");
         const have = new Set(specs.map((x) => x.key));

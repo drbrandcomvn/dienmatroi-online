@@ -65,3 +65,10 @@ describe("datasheet PDF (quét thường)", () => {
     expect(v.power_wp).toBe(580);
   });
 });
+
+describe("model", () => {
+  it("không lấy công suất làm model", () => {
+    expect(modelFromName("Tấm Pin Năng Lượng Mặt Trời 500W Jinko Solar")).toBeNull();
+    expect(modelFromName("Jinko Tiger Neo JKM500N-60HL4-V 500W")).toBe("JKM500N-60HL4-V");
+  });
+});

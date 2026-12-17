@@ -9,7 +9,7 @@ Admin > Sản phẩm > **Nhập từ link hãng** (`/admin/nhap-san-pham/`). Ch�
 4. Datasheet PDF đầu tiên được tải về và đọc chữ miễn phí bằng `unpdf` (`pdf-text.ts`, `rowsFromText`). Datasheet nhiều cột (nhiều mức công suất): chọn cột khớp công suất trong tên/model, không có thì cột cuối và ghi chú để Admin kiểm tra. PDF dạng ảnh scan thì không đọc được.
 5. Nếu có `ANTHROPIC_API_KEY`: tải datasheet PDF đầu tiên và gửi cùng nội dung trang cho Claude (`ai-extract.ts`, structured output). AI chỉ được ghi giá trị có trong tài liệu, kèm câu gốc làm bằng chứng. Lỗi AI → vẫn dùng kết quả quét thường.
 6. Admin xem/sửa: tên, model, danh mục, thương hiệu (khớp sẵn hoặc tạo mới), cột lọc, từng thông số (bỏ tích dòng sai), ảnh.
-7. **Lưu thành bản nháp**: luôn `status = draft`, `price_type = contact` (không lấy giá), lưu `source_url`, `imported_at`. Ảnh chỉ được sao chép về Storage khi Admin tích xác nhận được phép dùng, kèm `image_credit`. Nếu link đã nhập trước đó thì cập nhật sản phẩm cũ (trừ khi đang xuất bản).
+7. **Lưu**: chỉ `status = review` (mặc định) hoặc `draft`, không bao giờ xuất bản thẳng, `price_type = contact` (không lấy giá), lưu `source_url`, `imported_at`. Ảnh chỉ được sao chép về Storage khi Admin tích xác nhận được phép dùng, kèm `image_credit`. Nếu link đã nhập trước đó thì cập nhật sản phẩm cũ (trừ khi đang xuất bản).
 
 ## Biến môi trường
 - `ANTHROPIC_API_KEY` (server, không bao giờ `NEXT_PUBLIC_`). Bỏ trống = chỉ quét thường.
