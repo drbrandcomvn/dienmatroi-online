@@ -3,10 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FileDown, ShieldCheck } from "lucide-react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
-import { MediaImage } from "@/components/shared/media-image";
 import { SectionHeading } from "@/components/shared/page-header";
 import { PriceTag } from "@/components/products/price-tag";
 import { ProductCard } from "@/components/products/product-card";
+import { ProductGallery } from "@/components/products/product-gallery";
 import { AddToCompareButton } from "@/components/comparison/add-to-compare";
 import { LeadSection } from "@/components/leads/lead-section";
 import { TrackOnMount } from "@/components/analytics/track-on-mount";
@@ -59,12 +59,7 @@ export default async function ProductPage({ params }: PageProps<"/san-pham/[slug
 
       <div className="mt-6 grid gap-8 lg:grid-cols-2">
         <div className="space-y-3">
-          <MediaImage src={p.thumbnailUrl} alt={p.name} className="aspect-square rounded-xl border" priority sizes="(max-width: 1024px) 100vw, 50vw" />
-          {p.gallery.length > 0 && (
-            <div className="grid grid-cols-4 gap-2">
-              {p.gallery.slice(0, 4).map((g, i) => <MediaImage key={g} src={g} alt={`${p.name} – ảnh ${i + 2}`} className="aspect-square rounded-md border" sizes="120px" />)}
-            </div>
-          )}
+          <ProductGallery name={p.name} images={[...new Set([p.thumbnailUrl, ...p.gallery].filter((x): x is string => Boolean(x)))].slice(0, 10)} />
           {p.imageCredit && <p className="text-xs text-muted-foreground">{p.imageCredit}</p>}
         </div>
         <div>
