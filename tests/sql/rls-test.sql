@@ -74,4 +74,46 @@ do $$ begin
     raise exception 'hàm phân quyền còn ở schema public';
   end if;
 end $$;
+-- 8. Hộp thư nhắn tin (0007): chỉ super_admin + sales xem/trả lời; nhân viên không sửa được khóa hội thoại
+insert into chat_conversations (channel, account_id, chat_id, customer_name) values ('zalo', 'bot1', 'chat-1', 'Khách Zalo');
+insert into chat_messages (conversation_id, direction, body) select id, 'customer', 'Cho hỏi giá' from chat_conversations where chat_id = 'chat-1';
+do $$ begin
+  if not exists (select 1 from chat_conversations where chat_id = 'chat-1' and unread = 1 and needs_reply and last_from = 'customer') then raise exception 'trigger chat_after_message sai'; end if;
+end $$;
+set request.jwt.claim.sub = ''; set role anon;
+do $$ begin
+  if (select count(*) from chat_conversations) <> 0 or (select count(*) from chat_messages) <> 0 then raise exception 'anon đọc được hộp thư'; end if;
+  begin insert into chat_messages (conversation_id, direction, body, status) select gen_random_uuid(), 'staff', 'x', 'pending'; raise exception 'anon ghi được chat_messages';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
+do $$ begin
+  if (select count(*) from chat_conversations) <> 0 then raise exception 'editor thấy hộp thư'; end if;
+end $$;
+reset role;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+do $$ declare cid uuid; begin
+  select id into cid from chat_conversations where chat_id = 'chat-1';
+  if cid is null then raise exception 'sales không thấy hội thoại'; end if;
+  insert into chat_messages (conversation_id, direction, body, status, staff_id) values (cid, 'staff', 'Dạ em gửi giá ạ', 'pending', auth.uid());
+  begin insert into chat_messages (conversation_id, direction, body, status, staff_id) values (cid, 'customer', 'giả mạo', 'sent', auth.uid()); raise exception 'sales giả tin khách';
+  exception when insufficient_privilege then null; end;
+  begin insert into chat_messages (conversation_id, direction, body, status, staff_id) values (cid, 'staff', 'x', 'pending', '00000000-0000-0000-0000-00000000000a'); raise exception 'sales gửi tin đứng tên người khác';
+  exception when insufficient_privilege then null; end;
+  update chat_conversations set bot_off = true where id = cid;
+  begin update chat_conversations set chat_id = 'khac' where id = cid; raise exception 'sales sửa được chat_id';
+  exception when raise_exception then if sqlerrm like 'sales sửa%' then raise; end if; end;
+  if not exists (select 1 from chat_conversations where id = cid and bot_off and not needs_reply and last_from = 'staff') then raise exception 'cập nhật hội thoại sau khi trả lời sai'; end if;
+  begin perform public.claim_chat_outbox(5); raise exception 'authenticated gọi được claim_chat_outbox';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+set role service_role;
+do $$ begin
+  if (select count(*) from public.claim_chat_outbox(5)) <> 1 then raise exception 'claim_chat_outbox không lấy được tin chờ'; end if;
+  if (select count(*) from public.claim_chat_outbox(5)) <> 0 then raise exception 'claim_chat_outbox lấy trùng'; end if;
+  if not exists (select 1 from chat_messages where direction = 'staff' and status = 'sending') then raise exception 'tin chưa chuyển sang sending'; end if;
+end $$;
+reset role;
 select 'RLS OK' as result;

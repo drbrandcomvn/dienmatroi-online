@@ -12,7 +12,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const staff = await requireStaff();
   const groups: { title: string; links: { href: string; label: string }[] }[] = [
     { title: "Tổng quan", links: [{ href: "/admin/", label: "Dashboard" }] },
-    ...(staff.role !== "editor" ? [{ title: "Kinh doanh", links: [{ href: "/admin/leads/", label: "Leads" }] }] : []),
+    ...(staff.role !== "editor" ? [{ title: "Kinh doanh", links: [{ href: "/admin/leads/", label: "Leads" }, { href: "/admin/nhan-tin/", label: "Nhắn tin Zalo" }] }] : []),
     {
       title: "Nội dung",
       links: RESOURCES.filter((r) => r.roles.includes(staff.role) && !adminOnly(r.roles))
