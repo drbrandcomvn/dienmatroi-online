@@ -1,7 +1,7 @@
 // Mô hình tính điện mặt trời (thuần, không phụ thuộc framework) — xem docs/ARCHITECTURE.md mục Calculator.
 import type { CalculatorInput, CalculatorResult, CalculatorSettings, TariffTier } from "./types";
 
-const round = (n: number, d = 0) => Math.round(n * 10 ** d) / 10 ** d;
+const round = (n: number, d = 0) => (d >= 0 ? Math.round(n * 10 ** d) / 10 ** d : Math.round(n / 10 ** -d) * 10 ** -d);
 
 /** Tiền điện bậc thang (chưa VAT) cho `kwh` kWh/tháng. */
 export function tieredCost(kwh: number, tiers: TariffTier[]): number {
