@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Plus } from "lucide-react";
+import { Link2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/shared/pagination";
 import { requireStaff } from "@/lib/admin/auth";
@@ -50,7 +50,10 @@ export default async function ResourceList({ params, searchParams }: PageProps<"
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{r.label} <span className="text-base font-normal text-muted-foreground">({count ?? 0})</span></h1>
-        {r.key !== "cai-dat" && <Button asChild><Link href={`/admin/${r.key}/moi/`}><Plus /> Thêm {r.singular}</Link></Button>}
+        <div className="flex flex-wrap gap-2">
+          {r.key === "san-pham" && <Button asChild variant="outline"><Link href="/admin/nhap-san-pham/"><Link2 /> Nhập từ link hãng</Link></Button>}
+          {r.key !== "cai-dat" && <Button asChild><Link href={`/admin/${r.key}/moi/`}><Plus /> Thêm {r.singular}</Link></Button>}
+        </div>
       </div>
       {sp(p, "xoa") && <p role="status" className="rounded-md bg-accent p-3 text-sm">Đã xóa.</p>}
       <form className="flex flex-wrap gap-2" method="get">

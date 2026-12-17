@@ -29,6 +29,7 @@ export const mapProduct = (r: Row): Product => ({
   priceSource: r.price_source ?? null, priceUpdatedAt: r.price_updated_at ?? null,
   capacity: num(r.capacity), unit: r.unit ?? null, productType: r.product_type ?? null, phase: num(r.phase),
   segments: arr(r.segments), warrantyYears: num(r.warranty_years), datasheetUrl: r.datasheet_url ?? null,
+  sourceUrl: r.source_url ?? null, imageCredit: r.image_credit ?? null,
   specifications: r.specifications ?? {}, pros: arr(r.pros), cons: arr(r.cons),
   seoTitle: r.seo_title ?? null, metaDescription: r.meta_description ?? null,
   status: r.status, featured: !!r.featured, updatedAt: r.updated_at,

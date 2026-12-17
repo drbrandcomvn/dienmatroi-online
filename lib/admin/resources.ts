@@ -148,6 +148,8 @@ export const RESOURCES: Resource[] = [
       { name: "segments", label: "Phân khúc", type: "multiselect", options: CUSTOMER, storage: "array", section: "Thông số" },
       { name: "warranty_years", label: "Bảo hành (năm)", type: "number", min: 0, max: 50, section: "Thông số" },
       { name: "datasheet_url", label: "Datasheet", type: "url", section: "Thông số" },
+      { name: "source_url", label: "Nguồn (trang sản phẩm của hãng)", type: "url", section: "Thông số", help: "Tự điền khi nhập từ link hãng." },
+      { name: "image_credit", label: "Ghi nguồn ảnh", type: "text", max: 300, section: "Thông số", help: "Chỉ dùng ảnh khi được phép." },
       { name: "specifications", label: "Thông số kỹ thuật (JSON)", type: "json", section: "Thông số", help: "Ví dụ {\"power_wp\": 580, \"efficiency_pct\": 22.5}. Khóa chuẩn xem SPEC_LABELS." },
       { name: "pros", label: "Điểm mạnh (mỗi dòng một ý)", type: "tags", storage: "array", section: "Thông số" },
       { name: "cons", label: "Lưu ý (mỗi dòng một ý)", type: "tags", storage: "array", section: "Thông số" },

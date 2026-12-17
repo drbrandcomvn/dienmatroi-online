@@ -69,6 +69,10 @@ export interface Product {
   segments: CustomerType[];
   warrantyYears: number | null;
   datasheetUrl: string | null;
+  /** Trang sản phẩm của hãng (nguồn dữ liệu) */
+  sourceUrl?: string | null;
+  /** Ghi nguồn ảnh */
+  imageCredit?: string | null;
   specifications: Record<string, string | number | boolean | null>;
   pros: string[];
   cons: string[];
