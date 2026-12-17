@@ -65,7 +65,7 @@ export function LeadForm(props: LeadFormProps) {
     track("lead_form_start", { source_type: sourceType });
   };
 
-  const onSubmit = handleSubmit(async (values) => {
+  const submitValues = async (values: z.output<typeof leadFormSchema>) => {
     setStatus({ kind: "idle" });
     const attr = readAttribution();
     const honeypot = (document.getElementById(`hp-${uid}`) as HTMLInputElement | null)?.value ?? "";
@@ -93,7 +93,8 @@ export function LeadForm(props: LeadFormProps) {
     } catch {
       setStatus({ kind: "error", message: "Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại." });
     }
-  });
+  };
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => handleSubmit(submitValues)(e);
 
   if (status.kind === "success") {
     return (
@@ -107,7 +108,7 @@ export function LeadForm(props: LeadFormProps) {
   }
 
   const field = (name: keyof LeadFormValues) => ({ "aria-invalid": errors[name] ? true : undefined, "aria-describedby": errors[name] ? `${uid}-${name}-err` : undefined });
-  const Err = ({ name }: { name: keyof LeadFormValues }) =>
+  const err = (name: keyof LeadFormValues) =>
     errors[name] ? <p id={`${uid}-${name}-err`} className="text-sm text-destructive">{String(errors[name]?.message)}</p> : null;
 
   return (
@@ -122,12 +123,12 @@ export function LeadForm(props: LeadFormProps) {
         <div className="space-y-1.5">
           <Label htmlFor={`${uid}-name`}>Họ tên <span className="text-destructive">*</span></Label>
           <Input id={`${uid}-name`} autoComplete="name" className="h-11" {...register("fullName")} {...field("fullName")} />
-          <Err name="fullName" />
+          {err("fullName")}
         </div>
         <div className="space-y-1.5">
           <Label htmlFor={`${uid}-phone`}>Số điện thoại <span className="text-destructive">*</span></Label>
           <Input id={`${uid}-phone`} type="tel" inputMode="tel" autoComplete="tel" className="h-11" {...register("phone")} {...field("phone")} />
-          <Err name="phone" />
+          {err("phone")}
         </div>
         <div className="space-y-1.5">
           <Label htmlFor={`${uid}-prov`}>Tỉnh/thành <span className="text-destructive">*</span></Label>
@@ -135,7 +136,7 @@ export function LeadForm(props: LeadFormProps) {
             <option value="">Chọn tỉnh/thành</option>
             {provinces.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
           </select>
-          <Err name="provinceSlug" />
+          {err("provinceSlug")}
         </div>
         <div className="space-y-1.5">
           <Label htmlFor={`${uid}-need`}>Nhu cầu <span className="text-destructive">*</span></Label>
@@ -143,7 +144,7 @@ export function LeadForm(props: LeadFormProps) {
             <option value="">Chọn nhu cầu</option>
             {Object.entries(LEAD_NEEDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
-          <Err name="need" />
+          {err("need")}
         </div>
       </div>
 
@@ -154,22 +155,22 @@ export function LeadForm(props: LeadFormProps) {
             <div className="space-y-1.5">
               <Label htmlFor={`${uid}-email`}>Email</Label>
               <Input id={`${uid}-email`} type="email" autoComplete="email" className="h-11" {...register("email")} {...field("email")} />
-              <Err name="email" />
+              {err("email")}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor={`${uid}-bill`}>Tiền điện mỗi tháng (đ)</Label>
               <Input id={`${uid}-bill`} inputMode="numeric" className="h-11" {...register("monthlyBill")} {...field("monthlyBill")} />
-              <Err name="monthlyBill" />
+              {err("monthlyBill")}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor={`${uid}-roof`}>Diện tích mái (m²)</Label>
               <Input id={`${uid}-roof`} inputMode="decimal" className="h-11" {...register("roofArea")} {...field("roofArea")} />
-              <Err name="roofArea" />
+              {err("roofArea")}
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor={`${uid}-msg`}>Ghi chú</Label>
               <Textarea id={`${uid}-msg`} rows={3} {...register("message")} {...field("message")} />
-              <Err name="message" />
+              {err("message")}
             </div>
           </div>
         </details>
@@ -180,7 +181,7 @@ export function LeadForm(props: LeadFormProps) {
           <input type="checkbox" className="mt-1 size-4 accent-[var(--primary)]" {...register("consent")} {...field("consent")} />
           <span>{consentText} <Link href="/chinh-sach-bao-mat/" className="text-secondary underline" target="_blank">Xem chính sách</Link>. <span className="text-destructive">*</span></span>
         </label>
-        <Err name="consent" />
+        {err("consent")}
       </div>
 
       {status.kind === "error" && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{status.message}</p>}

@@ -56,7 +56,7 @@ export async function proxy(req: NextRequest) {
 
   if (pathname.startsWith("/admin")) {
     const { res, user } = await adminSession(req);
-    const isLogin = pathname.startsWith("/admin/dang-nhap");
+    const isLogin = pathname.startsWith("/admin/dang-nhap") || pathname.startsWith("/admin/dat-mat-khau");
     if (!user && !isLogin) {
       const url = req.nextUrl.clone();
       url.pathname = "/admin/dang-nhap/";

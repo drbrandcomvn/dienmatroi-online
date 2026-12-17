@@ -76,7 +76,7 @@ export function SolarCalculator({ provinces, consentText }: { provinces: Provinc
   const r = data?.result;
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,420px)_1fr]">
-      <form onSubmit={handleSubmit(onSubmit)} onFocus={onStart} noValidate className="space-y-5 rounded-2xl border bg-card p-5 shadow-sm md:p-6">
+      <form onSubmit={(e) => handleSubmit(onSubmit)(e)} onFocus={onStart} noValidate className="space-y-5 rounded-2xl border bg-card p-5 shadow-sm md:p-6">
         <fieldset>
           <legend className="text-sm font-medium">Bạn biết thông tin nào?</legend>
           <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup">
