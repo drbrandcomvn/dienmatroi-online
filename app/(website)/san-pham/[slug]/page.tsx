@@ -65,6 +65,7 @@ export default async function ProductPage({ params }: PageProps<"/san-pham/[slug
               {p.gallery.slice(0, 4).map((g, i) => <MediaImage key={g} src={g} alt={`${p.name} – ảnh ${i + 2}`} className="aspect-square rounded-md border" sizes="120px" />)}
             </div>
           )}
+          {p.imageCredit && <p className="text-xs text-muted-foreground">{p.imageCredit}</p>}
         </div>
         <div>
           <Link href={`/${p.category.slug}/`} className="text-sm font-semibold uppercase tracking-wide text-primary">{p.category.name}</Link>
@@ -101,7 +102,7 @@ export default async function ProductPage({ params }: PageProps<"/san-pham/[slug
         <div className="min-w-0 space-y-12">
           <section aria-labelledby="specs">
             <h2 id="specs" className="text-2xl font-bold">Thông số kỹ thuật</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Theo dữ liệu nhà sản xuất{p.datasheetUrl ? " (xem datasheet)" : ""}. Mục &quot;Chưa cập nhật&quot; là thông tin chưa được kiểm chứng.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Theo dữ liệu nhà sản xuất{p.datasheetUrl ? " (xem datasheet)" : ""}{p.sourceUrl ? <>, nguồn: <a href={p.sourceUrl} target="_blank" rel="noopener nofollow" className="underline">trang của hãng</a></> : null}. Mục &quot;Chưa cập nhật&quot; là thông tin chưa được kiểm chứng.</p>
             <table className="mt-4 w-full overflow-hidden rounded-xl border text-sm">
               <tbody>
                 {keys.map((k, i) => (

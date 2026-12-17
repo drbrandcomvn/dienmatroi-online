@@ -16,7 +16,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     {
       title: "Nội dung",
       links: RESOURCES.filter((r) => r.roles.includes(staff.role) && !adminOnly(r.roles))
-        .map((r) => ({ href: `/admin/${r.key}/`, label: r.label })),
+        .flatMap((r) => [{ href: `/admin/${r.key}/`, label: r.label },
+          ...(r.key === "san-pham" ? [{ href: "/admin/nhap-san-pham/", label: "↳ Nhập từ link hãng" }] : [])]),
     },
     ...(staff.role === "super_admin" ? [{
       title: "Hệ thống",

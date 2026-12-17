@@ -29,7 +29,9 @@ export default async function EditResource({ params, searchParams }: PageProps<"
   }));
   const canDelete = (r.deleteRoles ?? r.roles).includes(staff.role);
   const publicPath = r.publicPath?.(row);
-  const saved = (await searchParams).luu;
+  const sq = await searchParams;
+  const saved = sq.luu;
+  const imported = sq.nhap;
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <Link href={`/admin/${r.key}/`} className="text-sm text-muted-foreground hover:underline">← {r.label}</Link>
@@ -41,6 +43,7 @@ export default async function EditResource({ params, searchParams }: PageProps<"
         </div>
       </div>
       {saved && <p role="status" className="rounded-md bg-accent p-3 text-sm">Đã tạo {r.singular}.</p>}
+      {imported && <p role="status" className="rounded-md bg-accent p-3 text-sm">Đã lưu bản nháp từ link hãng.{imported === "thieu-anh" ? " Một số ảnh không tải được, anh tải lên thủ công nếu cần." : ""} Kiểm tra lại thông số với datasheet rồi mới chuyển sang &quot;Đã xuất bản&quot;.</p>}
       {r.notice && <p className="rounded-md border border-warning bg-warning/10 p-3 text-sm">{r.notice}</p>}
       <ResourceForm action={saveResource.bind(null, r.key, id)} fields={r.fields} values={row} options={options} joins={joins} isEdit />
       {children.map(({ config, index, rows, options: childOptions }) => (
