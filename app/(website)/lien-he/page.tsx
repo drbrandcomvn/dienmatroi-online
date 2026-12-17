@@ -24,7 +24,7 @@ export default async function ContactPage() {
             {o.phone ? <TrackedLink href={`tel:${o.phone.replace(/\s/g, "")}`} event="click_phone" params={{ location: "contact" }} className="hover:text-primary">{o.phone}</TrackedLink> : "Đang cập nhật"}</p>
           <p className="flex gap-2"><Mail className="size-4 shrink-0 text-muted-foreground" />{o.email ? <a href={`mailto:${o.email}`} className="hover:text-primary">{o.email}</a> : "Đang cập nhật"}</p>
           {o.zaloUrl && <p className="flex gap-2"><MessageCircle className="size-4 shrink-0 text-muted-foreground" />
-            <TrackedLink href={o.zaloUrl} target="_blank" rel="noopener" event="click_zalo" params={{ location: "contact" }} className="hover:text-primary">Zalo Official Account</TrackedLink></p>}
+            <TrackedLink href={o.zaloUrl} target="_blank" rel="noopener" event="click_zalo" params={{ location: "contact" }} className="hover:text-primary">Chat Zalo</TrackedLink></p>}
         </div>
         <LeadSection sourceType="consultation" title="Gửi yêu cầu" />
       </div>

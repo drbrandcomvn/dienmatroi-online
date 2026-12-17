@@ -9,6 +9,7 @@ Migration trong `database/migrations/` (chạy theo thứ tự, không sửa fil
 | 0002_rls.sql | Bật RLS mọi bảng, policy theo vai trò, hàm `lead_stats()`, bucket Storage `public-media` |
 | 0003_reference_data.sql | 34 tỉnh/thành, chuyên mục, danh mục sản phẩm, biểu giá 2026-11 (QĐ 2892/QĐ-BCT), cấu hình calculator mặc định (suất đầu tư trống), giả định, cài đặt site |
 | 0004_security_hardening.sql | Chuyển `auth_role`, `is_staff` sang schema `private` (không expose qua REST), thu hồi EXECUTE hàm trigger và `lead_stats` khỏi anon, cố định search_path |
+| 0005_zalo_contact.sql | Đặt `organization.zaloUrl` = liên kết chat Zalo của chủ dự án |
 
 `database/seed/` chỉ dành cho môi trường dev, **không chạy trên production**.
 
@@ -35,7 +36,7 @@ Migration trong `database/migrations/` (chạy theo thứ tự, không sửa fil
 
 ## Áp migration lên Supabase
 
-SQL Editor: chạy lần lượt 0000 → 0004. Hoặc `psql "$DATABASE_URL" -f database/migrations/0001_init.sql` … Sau đó tạo Super Admin đầu tiên: đăng ký user trong Authentication > Users, rồi:
+SQL Editor: chạy lần lượt 0000 → 0005. Hoặc `psql "$DATABASE_URL" -f database/migrations/0001_init.sql` … Sau đó tạo Super Admin đầu tiên: đăng ký user trong Authentication > Users, rồi:
 
 ```sql
 update public.profiles set role = 'super_admin' where email = '<email>';
