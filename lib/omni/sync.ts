@@ -38,7 +38,7 @@ export const omniEventSchema = z.object({
 export const omniBatchSchema = z.object({ events: z.array(omniEventSchema).min(1).max(50) });
 export type OmniEvent = z.infer<typeof omniEventSchema>;
 
-function phoneFrom(text: string): string | null {
+export function phoneFrom(text: string): string | null {
   const m = text.match(PHONE_RE);
   if (!m) return null;
   let p = m[0].replace(/\D/g, "");
