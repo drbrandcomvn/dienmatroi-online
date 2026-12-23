@@ -8,7 +8,8 @@ export const maxDuration = 300;
 
 /**
  * Đồng bộ hội thoại cũ của Fanpage từ Pancake về hộp thư, mỗi lần gọi một lô.
- * GET /api/pancake/backfill/?key=PANCAKE_WEBHOOK_KEY&page_id=…&cursor=…&limit=30&days=…
+ * GET /api/pancake/backfill/?key=PANCAKE_WEBHOOK_KEY&page_id=…&cursor=…&limit=30&days=…&mode=poll
+ * mode=poll: hỏi định kỳ – chỉ kéo hội thoại có tin mới, giữ số tin chưa đọc.
  * Trả { cursor } để gọi lô tiếp; cursor null là xong. Gọi lại nhiều lần an toàn (chống trùng theo mã tin).
  */
 export async function GET(req: NextRequest) {
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
   const limit = Number(p.get("limit")) || 30;
   const days = Number(p.get("days")) || undefined;
   try {
-    const r = await backfillPancake(pageId, { cursor: p.get("cursor"), maxConversations: limit, sinceDays: days });
+    const r = await backfillPancake(pageId, { cursor: p.get("cursor"), maxConversations: limit, sinceDays: days, poll: p.get("mode") === "poll" });
     return NextResponse.json({ ok: true, ...r });
   } catch (e) {
     console.error("[pancake] đồng bộ lịch sử lỗi", e);

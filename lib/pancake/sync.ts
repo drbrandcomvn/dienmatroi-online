@@ -133,7 +133,7 @@ interface RawConv { id?: string; type?: string; updated_at?: string; from?: { id
  * Trả về cursor để gọi lô tiếp theo; cursor = null là đã hết.
  * Hội thoại có tin cuối cũ hơn 48 giờ không bị gắn "cần trả lời", và không tính "chưa đọc".
  */
-export async function backfillPancake(pageId: string, opts: { cursor?: string | null; maxConversations?: number; maxMessages?: number; sinceDays?: number } = {}) {
+export async function backfillPancake(pageId: string, opts: { cursor?: string | null; maxConversations?: number; maxMessages?: number; sinceDays?: number; poll?: boolean } = {}) {
   const token = encodeURIComponent(process.env.PANCAKE_PAGE_TOKEN ?? "");
   const pid = encodeURIComponent(pageId);
   const maxConv = Math.min(Math.max(opts.maxConversations ?? 30, 1), 60);
@@ -142,8 +142,20 @@ export async function backfillPancake(pageId: string, opts: { cursor?: string | 
   if (opts.cursor) url += `&last_conversation_id=${encodeURIComponent(opts.cursor)}`;
   if (opts.sinceDays) url += `&since=${Math.floor(Date.now() / 1000) - opts.sinceDays * 86400}&until=${Math.floor(Date.now() / 1000)}`;
   const list = await pancakeGet<{ conversations?: RawConv[] }>(url);
-  const convs = (list.conversations ?? []).filter((c) => c.id && (c.type ?? "INBOX") === "INBOX").slice(0, maxConv);
+  let convs = (list.conversations ?? []).filter((c) => c.id && (c.type ?? "INBOX") === "INBOX").slice(0, maxConv);
   const db = createServiceClient();
+  if (opts.poll && convs.length) {
+    // Chế độ hỏi định kỳ: chỉ kéo hội thoại có cập nhật mới hơn tin cuối đã lưu
+    const { data: known } = await db.from("chat_conversations").select("chat_id, last_at")
+      .eq("account_id", pancakeAccountId(pageId)).in("chat_id", convs.map((c) => String(c.id)));
+    const lastAt = new Map((known ?? []).map((k) => [String(k.chat_id), new Date(String(k.last_at)).getTime()]));
+    convs = convs.filter((c) => {
+      const seen = lastAt.get(String(c.id));
+      if (seen === undefined || !c.updated_at) return true;
+      const upd = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(c.updated_at) ? c.updated_at : `${c.updated_at}Z`).getTime();
+      return Number.isNaN(upd) || upd > seen + 1000;
+    });
+  }
   let messages = 0, conversations = 0;
   const errors: string[] = [];
   for (const c of convs) {
@@ -168,7 +180,7 @@ export async function backfillPancake(pageId: string, opts: { cursor?: string | 
         conversations++;
         const last = events[events.length - 1];
         const stale = Date.now() - new Date(last.at).getTime() > 48 * 3600_000;
-        await db.from("chat_conversations").update({ unread: 0, ...(stale ? { needs_reply: false } : {}) })
+        if (!opts.poll || stale) await db.from("chat_conversations").update({ unread: 0, ...(stale ? { needs_reply: false } : {}) })
           .match({ channel: last.channel, account_id: pancakeAccountId(pageId), chat_id: last.conversationId });
       }
     } catch (e) {
@@ -176,6 +188,7 @@ export async function backfillPancake(pageId: string, opts: { cursor?: string | 
     }
   }
   const raw = list.conversations ?? [];
+  if (opts.poll) return { conversations, messages, fetched: raw.length, cursor: null, errors: errors.slice(0, 10) };
   const next = raw.length >= 60 && convs.length === raw.length ? String(raw[raw.length - 1].id) : (convs.length < raw.length ? String(convs[convs.length - 1]?.id ?? "") || null : null);
   return { conversations, messages, fetched: raw.length, cursor: next, errors: errors.slice(0, 10) };
 }
