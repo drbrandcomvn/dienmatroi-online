@@ -31,6 +31,7 @@ declare
   body jsonb;
   k text;
   url text;
+  req bigint;
 begin
   select * into st from private.pancake_sync_state where id = 1 for update;
   -- Đọc kết quả lần gọi trước
@@ -64,8 +65,9 @@ begin
   else
     url := url || '&limit=30' || coalesce('&cursor=' || st.cursor, '');
   end if;
+  req := net.http_get(url := url, timeout_milliseconds := 290000);   -- gọi 1 lần rồi mới ghi (tránh gọi trùng)
   update private.pancake_sync_state set
-    last_request = net.http_get(url := url, timeout_milliseconds := 290000),
+    last_request = req,
     last_mode = case when st.history_done then 'poll' else 'history' end,
     updated_at = now()
   where id = 1;
