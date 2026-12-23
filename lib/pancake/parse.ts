@@ -69,16 +69,11 @@ function toIso(s: string | undefined): string {
   return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
 }
 
-/** Một tin nhắn INBOX từ webhook; null nếu không phải tin nhắn riêng hoặc kênh chưa hỗ trợ. */
-export function parsePancakeWebhook(body: unknown): PancakeEvent | null {
-  const b = body as RawPayload | null;
-  if (!b || b.event_type !== "messaging" || !b.data?.message) return null;
-  const m = b.data.message;
-  const conv = b.data.conversation;
-  const pageId = String(b.page_id ?? m.page_id ?? "");
+/** Đổi 1 tin nhắn Pancake (webhook hoặc API danh sách tin) thành sự kiện; null nếu không dùng được. */
+export function toPancakeEvent(pageId: string, conv: { id?: string; type?: string; from?: { id?: string; name?: string } } | undefined, m: RawMessage): PancakeEvent | null {
   const conversationId = String(m.conversation_id ?? conv?.id ?? "");
   if (!pageId || !conversationId || !m.id || m.is_removed) return null;
-  if ((m.type ?? conv?.type) !== "INBOX") return null;
+  if ((m.type ?? conv?.type ?? "INBOX") !== "INBOX") return null;
   const channel = pancakeChannel(pageId);
   if (!channel) return null;
   const fromPage = String(m.from?.id ?? "") === pageId;
@@ -93,3 +88,15 @@ export function parsePancakeWebhook(body: unknown): PancakeEvent | null {
     phone: p ? String(p.phone_number ?? p.phone).replace(/\D/g, "").slice(0, 15) || null : null,
   };
 }
+
+/** Một tin nhắn INBOX từ webhook; null nếu không phải tin nhắn riêng hoặc kênh chưa hỗ trợ. */
+export function parsePancakeWebhook(body: unknown): PancakeEvent | null {
+  const b = body as RawPayload | null;
+  if (!b || b.event_type !== "messaging" || !b.data?.message) return null;
+  const m = b.data.message;
+  const conv = b.data.conversation;
+  if ((m.type ?? conv?.type) !== "INBOX") return null;
+  return toPancakeEvent(String(b.page_id ?? m.page_id ?? ""), conv, m);
+}
+
+export type { RawMessage as PancakeRawMessage };
